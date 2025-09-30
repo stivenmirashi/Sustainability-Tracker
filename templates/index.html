@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - Carbon Tracker 🌍</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="dropdown">
+            <button class="hamburger">☰</button>
+            <div class="dropdown-content">
+                <a href="/">🏠 Home</a>
+                <a href="/dashboard">📊 Dashboard</a>
+                <a href="mailto:stivenmirashi@gmail.com">✉️ Contact</a>
+                <a href="https://github.com/stivenmirashi" target="_blank">💻 GitHub</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="main-layout">
+            <div class="side-card">
+                <h2>Current Emissions</h2>
+                <p>{{ current_emissions }} kg CO₂e</p>
+            </div>
+
+            <div class="big-card">
+                <h2>Log Activity</h2>
+                <form method="post" action="/log">
+                    <label for="transportation_mode">Mode of Transport:</label><br>
+                    <select name="transportation_mode" id="transportation_mode" required>
+                        <option value="Car">Car</option>
+                        <option value="Bus">Bus</option>
+                        <option value="Train">Train</option>
+                        <option value="Bike">Bike</option>
+                        <option value="Plane">Plane</option>
+                        <option value="Other">Other</option>
+                    </select><br><br>
+
+                    <label for="details">Details:</label><br>
+                    <input type="text" name="details" id="details"><br><br>
+
+                    <label for="distance">Distance:</label><br>
+                    <input type="number" name="distance" id="distance" required>
+                    <select name="unit" id="unit">
+                        <option value="km">km</option>
+                        <option value="miles">miles</option>
+                    </select><br><br>
+
+                    <button type="submit">Log Activity</button>
+                </form>
+            </div>
+
+            <div class="chart-card">
+                <div id="piechart"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>🌍 Carbon Tracker | <a href="https://github.com/stivenmirashi">GitHub</a></p>
+    </footer>
+
+    <script>
+        var breakdown = {{ breakdown | tojson }};
+        if (Object.keys(breakdown).length > 0) {
+            var pieData = [{
+                values: Object.values(breakdown),
+                labels: Object.keys(breakdown),
+                type: 'pie',
+                textinfo: 'label+percent',
+                insidetextorientation: 'radial'
+            }];
+            var pieLayout = { title: "Emissions Breakdown" };
+            Plotly.newPlot('piechart', pieData, pieLayout);
+        } else {
+            document.getElementById("piechart").innerHTML = "<p>No data yet</p>";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Carbon Tracker 🌍</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="dropdown">
+            <button class="hamburger">☰</button>
+            <div class="dropdown-content">
+                <a href="/">🏠 Home</a>
+                <a href="/dashboard">📊 Dashboard</a>
+                <a href="mailto:youremail@example.com">✉️ Contact</a>
+                <a href="https://github.com/yourusername/carbon-tracker" target="_blank">💻 GitHub</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="main-layout">
+            <div class="side-card">
+                <h2>Current Emissions</h2>
+                <p>{{ total_emissions }} kg CO₂e</p>
+            </div>
+
+            <div class="chart-card">
+                <div id="piechart"></div>
+            </div>
+
+            <div class="chart-card">
+                <div id="trendchart"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>🌍 Carbon Tracker | <a href="https://github.com/stivenmirashi">GitHub</a></p>
+    </footer>
+
+    <script>
+        var breakdown = {{ breakdown | tojson }};
+        if (Object.keys(breakdown).length > 0) {
+            var pieData = [{
+                values: Object.values(breakdown),
+                labels: Object.keys(breakdown),
+                type: 'pie',
+                textinfo: 'label+percent',
+                insidetextorientation: 'radial'
+            }];
+            var pieLayout = { title: "Emissions Breakdown", legend: { orientation: "h", y: -0.2 } };
+            Plotly.newPlot('piechart', pieData, pieLayout, {responsive: true});
+        }
+
+        var trendDates = {{ trend_dates | tojson }};
+        var trendValues = {{ trend_values | tojson }};
+        var lineData = [{
+            x: trendDates,
+            y: trendValues,
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: { shape: 'linear' }
+        }];
+        var lineLayout = { title: "Weekly Emissions Trend", xaxis: { title: "Date" }, yaxis: { title: "Emissions (kg CO₂e)" } };
+        Plotly.newPlot('trendchart', lineData, lineLayout, {responsive: true});
+    </script>
+</body>
+</html>
